@@ -1,34 +1,43 @@
 /* ============================================================
-   SpendySpend — global styles & theme
-   These CSS variables (design "tokens") are the single source
-   of truth for colors, fonts, and spacing. Every component
-   reads from them, so changing a value here changes it app-wide.
-   Palette: Emerald Cream + gold accents (to echo the logo).
+   SpendySpend — global styles & theme tokens.
+   Change a value here and it updates app-wide.
    ============================================================ */
 :root {
-  /* colors */
+  /* colors — Emerald Cream + gold */
   --cream: #f6f4ec;
-  --bg: #f1ede1;          /* page background */
-  --surface: #fffdf7;     /* cards / the app panel */
-  --surface-2: #f3efe3;   /* subtle insets */
-  --fg: #15231d;          /* main text */
-  --muted: #5f6f67;       /* secondary text */
-  --line: #e4ddcb;        /* hairline borders */
-  --emerald: #0f7a5f;     /* money / top-ups */
+  --bg: #f1ede1;
+  --surface: #fffdf7;
+  --surface-2: #f3efe3;
+  --fg: #15231d;
+  --muted: #5f6f67;
+  --line: #e4ddcb;
+  --emerald: #0f7a5f;
   --emerald-deep: #0b4f3a;
-  --gold: #b78a2e;        /* premium accent (ties to the logo) */
-  --spend: #c6553f;       /* spent / out */
+  --gold: #b78a2e;
+  --spend: #c6553f;
 
-  /* shape */
   --radius: 16px;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
 
-  /* type */
-  --serif: "Fraunces", Georgia, "Times New Roman", serif;  /* display */
-  --sans: "Inter", ui-sans-serif, system-ui, sans-serif;   /* body */
+/* dark theme (toggled via the ◐ button, which sets data-theme="dark") */
+:root[data-theme="dark"] {
+  --cream: #10201c;
+  --bg: #0d1511;
+  --surface: #14201b;
+  --surface-2: #1a2721;
+  --fg: #ecefe6;
+  --muted: #93a197;
+  --line: #263530;
+  --emerald: #28c79c;
+  --emerald-deep: #0b5038;
+  --gold: #dcb455;
+  --spend: #ff7a66;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
-
 html, body, #root { height: 100%; }
 
 body {
