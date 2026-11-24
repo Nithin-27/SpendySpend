@@ -1,0 +1,47 @@
+/* ============================================================
+   SpendySpend — global styles & theme
+   These CSS variables (design "tokens") are the single source
+   of truth for colors, fonts, and spacing. Every component
+   reads from them, so changing a value here changes it app-wide.
+   Palette: Emerald Cream + gold accents (to echo the logo).
+   ============================================================ */
+:root {
+  /* colors */
+  --cream: #f6f4ec;
+  --bg: #f1ede1;          /* page background */
+  --surface: #fffdf7;     /* cards / the app panel */
+  --surface-2: #f3efe3;   /* subtle insets */
+  --fg: #15231d;          /* main text */
+  --muted: #5f6f67;       /* secondary text */
+  --line: #e4ddcb;        /* hairline borders */
+  --emerald: #0f7a5f;     /* money / top-ups */
+  --emerald-deep: #0b4f3a;
+  --gold: #b78a2e;        /* premium accent (ties to the logo) */
+  --spend: #c6553f;       /* spent / out */
+
+  /* shape */
+  --radius: 16px;
+
+  /* type */
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;  /* display */
+  --sans: "Inter", ui-sans-serif, system-ui, sans-serif;   /* body */
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* numbers line up neatly wherever we show money */
+.num { font-variant-numeric: tabular-nums; }

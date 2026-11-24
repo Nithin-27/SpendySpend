@@ -1,0 +1,59 @@
+/* ============================================================
+   App shell styles. The app is a centered "phone-width" column
+   so it feels like an app on both phone and desktop.
+   ============================================================ */
+
+.app {
+  min-height: 100%;
+  max-width: 480px;
+  margin: 0 auto;              /* center on desktop */
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  border-inline: 1px solid var(--line);
+}
+
+/* --- header / brand --- */
+.app-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 48px 20px 28px;
+}
+
+.wordmark {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--fg);
+}
+
+/* the "Spend" half in gold, to match the logo */
+.wordmark span {
+  background: linear-gradient(135deg, #d8b45a, #a9781f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* --- main content area (placeholder for now) --- */
+.app-main {
+  flex: 1;
+  padding: 20px;
+}
+
+.placeholder {
+  margin-top: 40px;
+  text-align: center;
+  color: var(--muted);
+}
