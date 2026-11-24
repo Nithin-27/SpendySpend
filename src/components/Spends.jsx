@@ -28,16 +28,18 @@ export default function Spends({ entries }) {
               <span className="mh-month">{monthLabel(mk)}</span>
               <span className="mh-total out num">− {rupee(total)}</span>
             </div>
-            {rows.map((e) => (
-              <EntryRow
-                key={e.id}
-                kind="out"
-                icon={iconFor(e)}
-                title={e.purpose}
-                sub={dayLabel(e.date)}
-                amount={rupee(e.amount)}
-              />
-            ))}
+            <div className="rows">
+              {rows.map((e) => (
+                <EntryRow
+                  key={e.id}
+                  kind="out"
+                  icon={iconFor(e)}
+                  title={e.purpose}
+                  sub={dayLabel(e.date)}
+                  amount={rupee(e.amount)}
+                />
+              ))}
+            </div>
           </section>
         );
       })}

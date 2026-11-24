@@ -25,6 +25,15 @@ function App() {
   const [tab, setTab] = useState('topups');
   const [addOpen, setAddOpen] = useState(false);
 
+  // the user's display name (editable now; will come from login later)
+  const [name, setName] = useState(() => {
+    try { return localStorage.getItem('ss-name') || 'Nithin'; } catch { return 'Nithin'; }
+  });
+  function rename(n) {
+    setName(n);
+    try { localStorage.setItem('ss-name', n); } catch {}
+  }
+
   const totals = monthTotals(entries, month);
   const monthIndex = months.indexOf(month);
 
@@ -41,9 +50,11 @@ function App() {
 
   return (
     <div className="app">
-      <Welcome entries={entries} />
+      <Welcome entries={entries} name={name} />
 
       <Header
+        name={name}
+        onRename={rename}
         monthLabel={monthLabel(month)}
         onPrev={() => shiftMonth(1)}
         onNext={() => shiftMonth(-1)}
@@ -52,13 +63,19 @@ function App() {
       />
 
       <main className="app-main">
-        <PocketMeter totals={totals} monthLabel={monthLabel(month)} />
-        <Tabs active={tab} onChange={setTab} />
+        <div className="layout">
+          <aside className="rail">
+            <PocketMeter totals={totals} monthLabel={monthLabel(month)} />
+          </aside>
 
-        <div className="tab-content">
-          {tab === 'topups' && <TopUps entries={entries} />}
-          {tab === 'pulse' && <Pulse entries={entries} />}
-          {tab === 'spends' && <Spends entries={entries} />}
+          <section className="content">
+            <Tabs active={tab} onChange={setTab} />
+            <div className="tab-content">
+              {tab === 'topups' && <TopUps entries={entries} />}
+              {tab === 'pulse' && <Pulse entries={entries} />}
+              {tab === 'spends' && <Spends entries={entries} />}
+            </div>
+          </section>
         </div>
       </main>
 

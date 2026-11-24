@@ -28,20 +28,22 @@ export default function TopUps({ entries }) {
               <span className="mh-month">{monthLabel(mk)}</span>
               <span className="mh-total in num">+ {rupee(total)}</span>
             </div>
-            {rows.map((e) => {
-              const direct = e.purpose.trim() !== '';
-              return (
-                <EntryRow
-                  key={e.id}
-                  kind="in"
-                  icon={iconFor(e)}
-                  title={direct ? e.purpose : 'Pool top-up'}
-                  sub={dayLabel(e.date) + (direct ? ' · from bank' : ' · to pool')}
-                  tag={direct ? 'direct buy' : null}
-                  amount={rupee(e.amount)}
-                />
-              );
-            })}
+            <div className="rows">
+              {rows.map((e) => {
+                const direct = e.purpose.trim() !== '';
+                return (
+                  <EntryRow
+                    key={e.id}
+                    kind="in"
+                    icon={iconFor(e)}
+                    title={direct ? e.purpose : 'Pool top-up'}
+                    sub={dayLabel(e.date) + (direct ? ' · from bank' : ' · to pool')}
+                    tag={direct ? 'direct buy' : null}
+                    amount={rupee(e.amount)}
+                  />
+                );
+              })}
+            </div>
           </section>
         );
       })}
