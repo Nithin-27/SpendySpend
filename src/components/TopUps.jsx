@@ -36,8 +36,8 @@ export default function TopUps({ entries }) {
                     key={e.id}
                     kind="in"
                     icon={iconFor(e)}
-                    title={direct ? e.purpose : 'Pool top-up'}
-                    sub={dayLabel(e.date) + (direct ? ' · from bank' : ' · to pool')}
+                    title={direct ? e.purpose : 'Pocket top-up'}
+                    sub={dayLabel(e.date) + (direct ? ' · from bank' : ' · to pocket')}
                     tag={direct ? 'direct buy' : null}
                     amount={rupee(e.amount)}
                   />

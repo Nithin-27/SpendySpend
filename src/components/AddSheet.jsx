@@ -41,7 +41,7 @@ export default function AddSheet({ open, onClose, onAdd }) {
               <button className="choice in" onClick={() => setKind('topup')}>
                 <div className="emoji">💰</div>
                 <div className="c-t">Loaded up</div>
-                <div className="c-s">Pulled from your bank into the pool</div>
+                <div className="c-s">Pulled from your bank into your pocket</div>
               </button>
               <button className="choice out" onClick={() => setKind('spend')}>
                 <div className="emoji">🛍️</div>
@@ -72,7 +72,7 @@ export default function AddSheet({ open, onClose, onAdd }) {
             </div>
 
             {isIn && (
-              <p className="hint">Leave blank to add to the pool. Add a purpose and it's a direct buy (counts as spent).</p>
+              <p className="hint">Leave blank to add to your pocket. Add a purpose and it's a direct buy (counts as spent).</p>
             )}
 
             <div className="field">
@@ -81,7 +81,7 @@ export default function AddSheet({ open, onClose, onAdd }) {
             </div>
 
             <button className={'save ' + (isIn ? 'in' : 'out')} onClick={save}>
-              {isIn ? 'Add to pool' : 'Log this spend'}
+              {isIn ? 'Add to pocket' : 'Log this spend'}
             </button>
             <button className="cancel" onClick={() => setKind(null)}>← Back</button>
           </>
