@@ -1,13 +1,13 @@
 // ============================================================
-//  Header — sticky top bar. Shows the USER'S name (tap to edit;
-//  will auto-fill from the login later) with the "SpendySpend"
-//  brand underneath. Plus the month switcher and theme toggle.
+//  Header — sticky top bar: the user's name (tap ✎ to edit) with
+//  the SpendySpend brand underneath, the month switcher, a theme
+//  toggle, and the user's avatar (click to sign out).
 // ============================================================
 
 import { useState, useEffect } from 'react';
 import Logo from './Logo';
 
-export default function Header({ name, onRename, monthLabel, onPrev, onNext, canPrev, canNext }) {
+export default function Header({ name, onRename, user, onLogout, monthLabel, onPrev, onNext, canPrev, canNext }) {
   // light/dark theme, remembered per device
   const [dark, setDark] = useState(() => {
     try { return localStorage.getItem('ss-theme') === 'dark'; } catch { return false; }
@@ -18,6 +18,10 @@ export default function Header({ name, onRename, monthLabel, onPrev, onNext, can
   }, [dark]);
 
   const [editing, setEditing] = useState(false);
+
+  function handleLogout() {
+    if (window.confirm('Sign out of SpendySpend?')) onLogout();
+  }
 
   return (
     <header className="app-header">
@@ -51,7 +55,14 @@ export default function Header({ name, onRename, monthLabel, onPrev, onNext, can
         <button className="chev" onClick={onNext} disabled={!canNext} aria-label="Next month">›</button>
       </div>
 
-      <button className="icon-btn theme-btn" onClick={() => setDark((d) => !d)} aria-label="Toggle theme">◐</button>
+      <div className="header-actions">
+        <button className="icon-btn" onClick={() => setDark((d) => !d)} aria-label="Toggle theme">◐</button>
+        <button className="avatar-btn" onClick={handleLogout} title={`Sign out (${name})`}>
+          {user?.photoURL
+            ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" />
+            : (name ? name[0].toUpperCase() : 'U')}
+        </button>
+      </div>
     </header>
   );
 }

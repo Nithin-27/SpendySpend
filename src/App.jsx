@@ -1,6 +1,8 @@
 // ============================================================
-//  App — the root. Holds the app's state (entries, selected month,
-//  active tab, add-sheet open) and composes every component.
+//  App — now gated by auth:
+//   • while Firebase checks  → a brief splash
+//   • signed OUT             → the Login screen
+//   • signed IN              → the real app (Home)
 // ============================================================
 
 import { useState } from 'react';
@@ -14,38 +16,58 @@ import Pulse from './components/Pulse';
 import Spends from './components/Spends';
 import AddSheet from './components/AddSheet';
 import Welcome from './components/Welcome';
+import Login from './components/Login';
+import Logo from './components/Logo';
 
-import { sampleEntries } from './data/sampleData';
+import { useAuth } from './hooks/useAuth';
+import { useEntries } from './hooks/useEntries';
+import { signOutUser } from './lib/auth';
 import { monthsPresent, monthTotals, monthLabel } from './lib/calc';
 
-function App() {
-  const [entries, setEntries] = useState(sampleEntries);
-  const months = monthsPresent(entries);          // newest first
-  const [month, setMonth] = useState(months[0]);  // which month the meter shows
+export default function App() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="splash"><Logo width={120} /></div>;
+  }
+  if (!user) {
+    return <Login />;
+  }
+  return <Home user={user} />;
+}
+
+// The actual app, rendered only once we know a user is signed in.
+function Home({ user }) {
+  // live entries from Firestore for THIS user (empty while loading)
+  const { entries, add } = useEntries(user.uid);
+
+  // months that have data, plus the current month, newest first
+  const currentMk = new Date().toISOString().slice(0, 7);
+  const months = [...new Set([currentMk, ...monthsPresent(entries)])].sort().reverse();
+  const [month, setMonth] = useState(months[0]);
   const [tab, setTab] = useState('topups');
   const [addOpen, setAddOpen] = useState(false);
 
-  // the user's display name (editable now; will come from login later)
-  const [name, setName] = useState(() => {
-    try { return localStorage.getItem('ss-name') || 'Nithin'; } catch { return 'Nithin'; }
+  // display name: a custom name the user set, else their Google first name
+  const [customName, setCustomName] = useState(() => {
+    try { return localStorage.getItem('ss-name') || ''; } catch { return ''; }
   });
+  const firstName = user.displayName ? user.displayName.split(' ')[0] : 'there';
+  const name = customName || firstName;
   function rename(n) {
-    setName(n);
+    setCustomName(n);
     try { localStorage.setItem('ss-name', n); } catch {}
   }
 
   const totals = monthTotals(entries, month);
   const monthIndex = months.indexOf(month);
 
-  // move the selected month: dir +1 = older, -1 = newer
   function shiftMonth(dir) {
     const next = months[monthIndex + dir];
     if (next) setMonth(next);
   }
-
-  // add a new entry to the front of the list (newest id = timestamp)
   function addEntry(entry) {
-    setEntries((prev) => [{ ...entry, id: String(Date.now()) }, ...prev]);
+    add(entry); // writes to Firestore; the live listener updates the UI
   }
 
   return (
@@ -55,6 +77,8 @@ function App() {
       <Header
         name={name}
         onRename={rename}
+        user={user}
+        onLogout={signOutUser}
         monthLabel={monthLabel(month)}
         onPrev={() => shiftMonth(1)}
         onNext={() => shiftMonth(-1)}
@@ -84,5 +108,3 @@ function App() {
     </div>
   );
 }
-
-export default App;
