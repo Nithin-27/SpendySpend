@@ -14,6 +14,7 @@ const TABS = [
   { id: 'topups', label: 'Top-Ups' },
   { id: 'pulse',  label: 'Pulse' },
   { id: 'spends', label: 'Spends' },
+  { id: 'debts',  label: 'Debts' },
 ];
 
 export default function Tabs({ active, onChange }) {

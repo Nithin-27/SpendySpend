@@ -1,0 +1,35 @@
+// ============================================================
+//  lib/debts.js — a separate ledger at users/{uid}/debts.
+//  A debt: { direction: 'lent' | 'borrowed', person, amount, date,
+//            status: 'open' | 'settled', settledAt? }
+//  It does NOT touch the pocket math — it's its own tracker.
+// ============================================================
+import { db } from '../firebase';
+import {
+  collection, addDoc, updateDoc, deleteDoc, doc,
+  onSnapshot, query, orderBy, serverTimestamp,
+} from 'firebase/firestore';
+
+function debtsCol(uid) {
+  return collection(db, 'users', uid, 'debts');
+}
+
+export function watchDebts(uid, onChange) {
+  const q = query(debtsCol(uid), orderBy('date', 'desc'));
+  return onSnapshot(q, (snap) => {
+    onChange(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+  });
+}
+
+export function addDebt(uid, debt) {
+  return addDoc(debtsCol(uid), { ...debt, status: 'open', createdAt: serverTimestamp() });
+}
+
+// mark a debt returned (lent) / cleared (borrowed)
+export function settleDebt(uid, id) {
+  return updateDoc(doc(db, 'users', uid, 'debts', id), { status: 'settled', settledAt: serverTimestamp() });
+}
+
+export function deleteDebt(uid, id) {
+  return deleteDoc(doc(db, 'users', uid, 'debts', id));
+}

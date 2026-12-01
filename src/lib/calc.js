@@ -10,25 +10,42 @@ export const monthKey = (iso) => iso.slice(0, 7);
 export const rupee = (n) =>
   '₹' + Math.round(n).toLocaleString('en-IN');
 
-// a top-up WITH a purpose is a "direct buy" (already spent)
+// an OWN top-up WITH a purpose is a "direct buy" (already spent).
+// (given-money top-ups are never direct buys — they're their own fund.)
 export const isDirectBuy = (e) =>
-  e.kind === 'topup' && e.purpose.trim() !== '';
+  e.kind === 'topup' && (e.source ?? 'own') === 'own' && e.purpose.trim() !== '';
 
-// the Pool reconciliation for one month
+// the Pool reconciliation for one month — YOUR OWN money only.
+// (given money is tracked separately via givenFunds below.)
 export function monthTotals(entries, mk) {
   const inMonth = entries.filter((e) => monthKey(e.date) === mk);
-  const pulled = inMonth
-    .filter((e) => e.kind === 'topup')
+  const ownTopups = inMonth.filter((e) => e.kind === 'topup' && (e.source ?? 'own') === 'own');
+  const pulled = ownTopups.reduce((sum, e) => sum + e.amount, 0);
+  const pocketSpends = inMonth
+    .filter((e) => e.kind === 'spend' && (e.from ?? 'pocket') === 'pocket')
     .reduce((sum, e) => sum + e.amount, 0);
-  const poolSpends = inMonth
-    .filter((e) => e.kind === 'spend')
+  const directBuys = ownTopups
+    .filter((e) => e.purpose.trim() !== '')
     .reduce((sum, e) => sum + e.amount, 0);
-  const directBuys = inMonth
-    .filter(isDirectBuy)
-    .reduce((sum, e) => sum + e.amount, 0);
-  const spent = poolSpends + directBuys;      // direct buys count as spent
+  const spent = pocketSpends + directBuys;    // direct buys count as spent
   const pocket = pulled - spent;              // cash still in your pocket
-  return { pulled, spent, poolSpends, directBuys, pocket };
+  return { pulled, spent, poolSpends: pocketSpends, directBuys, pocket };
+}
+
+// "Given to me" funds — per person/purpose, across all time.
+// received = given top-ups for that label; spent = spends drawn from it.
+export function givenFunds(entries) {
+  const map = {};
+  for (const e of entries) {
+    if (e.kind === 'topup' && e.source === 'given') {
+      const k = e.givenFor || 'Given';
+      (map[k] ||= { label: k, received: 0, spent: 0 }).received += e.amount;
+    } else if (e.kind === 'spend' && e.from === 'given') {
+      const k = e.givenFor || 'Given';
+      (map[k] ||= { label: k, received: 0, spent: 0 }).spent += e.amount;
+    }
+  }
+  return Object.values(map).map((f) => ({ ...f, balance: f.received - f.spent }));
 }
 
 // all months that appear in the data, newest first

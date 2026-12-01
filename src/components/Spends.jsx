@@ -7,7 +7,8 @@ import EntryRow from './EntryRow';
 import { monthsPresent, monthLabel, monthKey, dayLabel, rupee, iconFor } from '../lib/calc';
 
 export default function Spends({ entries }) {
-  const spends = entries.filter((e) => e.kind === 'spend');
+  // pocket spends only — spends from given money show under their fund
+  const spends = entries.filter((e) => e.kind === 'spend' && (e.from ?? 'pocket') === 'pocket');
   const months = monthsPresent(spends);
 
   if (spends.length === 0) {

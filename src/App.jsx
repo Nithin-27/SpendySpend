@@ -18,11 +18,14 @@ import AddSheet from './components/AddSheet';
 import Welcome from './components/Welcome';
 import Login from './components/Login';
 import Logo from './components/Logo';
+import GivenFunds from './components/GivenFunds';
+import Debts from './components/Debts';
 
 import { useAuth } from './hooks/useAuth';
 import { useEntries } from './hooks/useEntries';
+import { useDebts } from './hooks/useDebts';
 import { signOutUser } from './lib/auth';
-import { monthsPresent, monthTotals, monthLabel } from './lib/calc';
+import { monthsPresent, monthTotals, monthLabel, givenFunds } from './lib/calc';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -40,6 +43,7 @@ export default function App() {
 function Home({ user }) {
   // live entries from Firestore for THIS user (empty while loading)
   const { entries, add } = useEntries(user.uid);
+  const { debts, add: createDebt, settle: settleDebt } = useDebts(user.uid);
 
   // months that have data, plus the current month, newest first
   const currentMk = new Date().toISOString().slice(0, 7);
@@ -60,6 +64,7 @@ function Home({ user }) {
   }
 
   const totals = monthTotals(entries, month);
+  const funds = givenFunds(entries);
   const monthIndex = months.indexOf(month);
 
   function shiftMonth(dir) {
@@ -90,6 +95,7 @@ function Home({ user }) {
         <div className="layout">
           <aside className="rail">
             <PocketMeter totals={totals} monthLabel={monthLabel(month)} />
+            <GivenFunds funds={funds} />
           </aside>
 
           <section className="content">
@@ -98,13 +104,14 @@ function Home({ user }) {
               {tab === 'topups' && <TopUps entries={entries} />}
               {tab === 'pulse' && <Pulse entries={entries} />}
               {tab === 'spends' && <Spends entries={entries} />}
+              {tab === 'debts' && <Debts debts={debts} onSettle={settleDebt} />}
             </div>
           </section>
         </div>
       </main>
 
       <button className="fab" onClick={() => setAddOpen(true)} aria-label="Add money">+</button>
-      <AddSheet open={addOpen} onClose={() => setAddOpen(false)} onAdd={addEntry} />
+      <AddSheet open={addOpen} onClose={() => setAddOpen(false)} onAdd={addEntry} onAddDebt={createDebt} funds={funds} />
     </div>
   );
 }

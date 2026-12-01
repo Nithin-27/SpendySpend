@@ -6,8 +6,7 @@ import { getFirestore } from "firebase/firestore";
 // https://firebase.google.com/docs/web/setup#available-libraries
 
 // Firebase configuration — read from environment variables (.env.local),
-// so the keys aren't hard-coded in the committed source. Vite only exposes
-// variables prefixed with VITE_ to the browser.
+// Vite only exposes variables prefixed with VITE_ to the browser.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,

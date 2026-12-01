@@ -118,13 +118,13 @@
 
 /* ---------- tabs ---------- */
 .tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
   background: var(--surface-2); border: 1px solid var(--line);
-  border-radius: 14px; padding: 4px; margin-bottom: 14px; max-width: 460px;
+  border-radius: 14px; padding: 4px; margin-bottom: 14px; max-width: 540px;
 }
 .tab {
   border: none; background: transparent; color: var(--muted);
-  font-family: var(--sans); font-weight: 600; font-size: 0.9rem;
+  font-family: var(--sans); font-weight: 600; font-size: 0.84rem;
   padding: 10px 4px; border-radius: 10px; cursor: pointer; transition: background 0.15s, color 0.15s;
 }
 .tab[aria-selected="true"] {
@@ -279,3 +279,62 @@
 .google-btn:active { transform: scale(0.99); }
 .login-fine { font-size: 0.76rem; color: var(--muted); margin-top: 12px; }
 .login-err { color: var(--spend); font-size: 0.82rem; margin-top: 4px; }
+
+/* ---------- add-sheet segmented toggle + select ---------- */
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 12px; padding: 4px; margin-bottom: 4px;
+}
+.seg button {
+  border: none; background: transparent; color: var(--muted);
+  font-family: var(--sans); font-weight: 600; font-size: 0.85rem;
+  padding: 9px 4px; border-radius: 9px; cursor: pointer;
+}
+.seg button.on { background: var(--surface); color: var(--emerald); box-shadow: 0 1px 3px rgba(20, 40, 30, 0.1); }
+.seg button:disabled { opacity: 0.4; cursor: default; }
+
+.field select {
+  width: 100%; padding: 12px 13px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--fg);
+  font-size: 1rem; font-family: var(--sans);
+}
+.field select:focus { outline: 2px solid var(--emerald); outline-offset: 1px; }
+
+/* ---------- given-money card ---------- */
+.given-card {
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 18px;
+}
+.given-head { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+.given-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.given-row:first-of-type { border-top: none; }
+.given-label { font-weight: 600; font-size: 0.9rem; }
+.given-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+.given-bal { font-family: var(--serif); font-weight: 700; font-size: 0.92rem; color: var(--emerald); white-space: nowrap; }
+.given-bal.done { color: var(--muted); }
+
+/* ---------- Add sheet: full-width Debt choice ---------- */
+.choice.full { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+.choice.full .emoji { font-size: 1.6rem; }
+.choice.full .c-t { margin-top: 0; }
+
+/* ---------- debts ---------- */
+.debt-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 8px; }
+.debt-summary > div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; }
+.ds-cap { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.ds-v { display: block; font-family: var(--serif); font-weight: 800; font-size: 1.35rem; margin-top: 2px; }
+.ds-v.in { color: var(--emerald); }
+.ds-v.out { color: var(--spend); }
+
+.debt-row { display: flex; align-items: center; gap: 12px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); margin-bottom: 8px; }
+.debt-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 1rem; flex: none; }
+.debt-ic.in { background: color-mix(in srgb, var(--emerald) 14%, transparent); color: var(--emerald); }
+.debt-ic.out { background: color-mix(in srgb, var(--spend) 14%, transparent); color: var(--spend); }
+.debt-ic.done { background: var(--surface-2); color: var(--muted); }
+.debt-amt { font-family: var(--serif); font-weight: 700; flex: none; }
+.debt-amt.in { color: var(--emerald); }
+.debt-amt.out { color: var(--spend); }
+.settle-btn { flex: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font-weight: 600; font-size: 0.78rem; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+.settle-btn:active { transform: scale(0.96); }
+.debt-row.settled { opacity: 0.65; }

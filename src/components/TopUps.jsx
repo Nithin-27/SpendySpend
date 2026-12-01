@@ -7,7 +7,8 @@ import EntryRow from './EntryRow';
 import { monthsPresent, monthTotals, monthLabel, monthKey, dayLabel, rupee, iconFor } from '../lib/calc';
 
 export default function TopUps({ entries }) {
-  const topups = entries.filter((e) => e.kind === 'topup');
+  // own money only — given money shows in its own card
+  const topups = entries.filter((e) => e.kind === 'topup' && (e.source ?? 'own') === 'own');
   const months = monthsPresent(topups);
 
   if (topups.length === 0) {
