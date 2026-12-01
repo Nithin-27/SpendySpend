@@ -63,7 +63,7 @@ function Home({ user }) {
     try { localStorage.setItem('ss-name', n); } catch {}
   }
 
-  const totals = monthTotals(entries, month);
+  const totals = monthTotals(entries, month, debts);
   const funds = givenFunds(entries);
   const monthIndex = months.indexOf(month);
 
@@ -77,7 +77,7 @@ function Home({ user }) {
 
   return (
     <div className="app">
-      <Welcome entries={entries} name={name} />
+      <Welcome entries={entries} debts={debts} name={name} />
 
       <Header
         name={name}
@@ -95,7 +95,7 @@ function Home({ user }) {
         <div className="layout">
           <aside className="rail">
             <PocketMeter totals={totals} monthLabel={monthLabel(month)} />
-            <GivenFunds funds={funds} />
+            <GivenFunds funds={funds} entries={entries} />
           </aside>
 
           <section className="content">

@@ -307,8 +307,17 @@
   border-radius: var(--radius); padding: 14px 16px; margin-bottom: 18px;
 }
 .given-head { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
-.given-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
-.given-row:first-of-type { border-top: none; }
+.given-fund { border-top: 1px solid var(--line); }
+.given-fund:first-of-type { border-top: none; }
+.given-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; background: transparent; border: none; cursor: pointer; color: inherit; text-align: left; font: inherit; }
+.given-caret { color: var(--muted); font-size: 0.7rem; }
+.given-tx { padding: 0 0 8px; }
+.given-tx-row { display: flex; align-items: center; gap: 10px; padding: 5px 0 5px 10px; font-size: 0.8rem; border-left: 2px solid var(--line); margin-left: 2px; }
+.gtx-p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gtx-d { color: var(--muted); font-size: 0.72rem; white-space: nowrap; }
+.gtx-a { font-family: var(--serif); font-weight: 700; white-space: nowrap; }
+.gtx-a.out { color: var(--spend); }
+.gtx-a.in { color: var(--emerald); }
 .given-label { font-weight: 600; font-size: 0.9rem; }
 .given-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 .given-bal { font-family: var(--serif); font-weight: 700; font-size: 0.92rem; color: var(--emerald); white-space: nowrap; }

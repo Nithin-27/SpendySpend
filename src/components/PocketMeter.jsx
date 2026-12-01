@@ -7,12 +7,13 @@
 import { rupee } from '../lib/calc';
 
 export default function PocketMeter({ totals, monthLabel }) {
-  const { pulled, spent, pocket } = totals;
+  const { spent, pocket } = totals;
+  const moneyIn = totals.moneyIn ?? totals.pulled ?? 0;
 
-  // bar widths as percentages of what was pulled
-  const spentPct  = pulled > 0 ? Math.min(100, (spent / pulled) * 100) : 0;
-  const pocketPct = pulled > 0 ? Math.max(0, (pocket / pulled) * 100) : 0;
-  const over = pocket < 0; // spent more than pulled
+  // bar widths as percentages of total money in
+  const spentPct  = moneyIn > 0 ? Math.min(100, (spent / moneyIn) * 100) : 0;
+  const pocketPct = moneyIn > 0 ? Math.max(0, (pocket / moneyIn) * 100) : 0;
+  const over = pocket < 0; // spent more than you have
 
   return (
     <section className="meter-card">
@@ -26,7 +27,7 @@ export default function PocketMeter({ totals, monthLabel }) {
 
       <div className="meter-legend">
         <span><i className="dot out" /> Spent {rupee(spent)}</span>
-        <span>Pulled {rupee(pulled)} <i className="dot in" /></span>
+        <span>In {rupee(moneyIn)} <i className="dot in" /></span>
       </div>
     </section>
   );

@@ -24,6 +24,12 @@ export default function Debts({ debts, onSettle }) {
     if (window.confirm(`Mark ${d.person}'s ${rupee(d.amount)} as ${label}?`)) onSettle(d.id);
   }
 
+  const viaText = (d) =>
+    d.via === 'pocket' ? (d.direction === 'lent' ? 'from pocket' : 'into pocket')
+    : d.via === 'account' ? (d.direction === 'lent' ? 'from account' : 'into account')
+    : '';
+  const sub = (d, verb) => [verb, viaText(d), dayLabel(d.date)].filter(Boolean).join(' · ');
+
   return (
     <div>
       <div className="debt-summary">
@@ -39,7 +45,7 @@ export default function Debts({ debts, onSettle }) {
               <div className="debt-ic in">↩</div>
               <div className="row-meta">
                 <div className="row-title">{d.person}</div>
-                <div className="row-sub">lent · {dayLabel(d.date)}</div>
+                <div className="row-sub">{sub(d, 'lent')}</div>
               </div>
               <div className="debt-amt in num">{rupee(d.amount)}</div>
               <button className="settle-btn" onClick={() => confirmSettle(d)}>Returned</button>
@@ -56,7 +62,7 @@ export default function Debts({ debts, onSettle }) {
               <div className="debt-ic out">↪</div>
               <div className="row-meta">
                 <div className="row-title">{d.person}</div>
-                <div className="row-sub">borrowed · {dayLabel(d.date)}</div>
+                <div className="row-sub">{sub(d, 'borrowed')}</div>
               </div>
               <div className="debt-amt out num">{rupee(d.amount)}</div>
               <button className="settle-btn" onClick={() => confirmSettle(d)}>Cleared</button>
@@ -73,7 +79,7 @@ export default function Debts({ debts, onSettle }) {
               <div className="debt-ic done">✓</div>
               <div className="row-meta">
                 <div className="row-title">{d.person}</div>
-                <div className="row-sub">{d.direction === 'lent' ? 'Returned' : 'Cleared'} · {dayLabel(d.date)}</div>
+                <div className="row-sub">{sub(d, d.direction === 'lent' ? 'Returned' : 'Cleared')}</div>
               </div>
               <div className="debt-amt num">{rupee(d.amount)}</div>
             </div>

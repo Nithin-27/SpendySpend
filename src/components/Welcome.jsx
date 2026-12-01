@@ -12,13 +12,13 @@ import { monthsPresent, monthTotals, rupee } from '../lib/calc';
 
 const NOTES = ['💵', '💸', '💵', '✨', '💶'];
 
-export default function Welcome({ entries, name = 'Nithin' }) {
+export default function Welcome({ entries, debts = [], name = 'Nithin' }) {
   const [show, setShow] = useState(true);
   const [display, setDisplay] = useState(0);
 
   // this month's pocket balance = the count-up target
-  const latest = monthsPresent(entries)[0];
-  const target = latest ? monthTotals(entries, latest).pocket : 0;
+  const latest = monthsPresent(entries)[0] || new Date().toISOString().slice(0, 7);
+  const target = monthTotals(entries, latest, debts).pocket;
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

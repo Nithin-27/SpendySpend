@@ -18,11 +18,12 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
   const [sfrom, setSfrom] = useState('pocket');    // spend:  'pocket' | 'given'
   const [givenFor, setGivenFor] = useState('');    // label (typed for a given top-up; selected for a given spend)
   const [ddir, setDdir] = useState('lent');        // debt: 'lent' | 'borrowed'
+  const [dvia, setDvia] = useState('pocket');      // debt: 'pocket' | 'account'
   const [person, setPerson] = useState('');        // debt: who
 
   function reset() {
     setKind(null); setAmount(''); setPurpose(''); setDate(today());
-    setTsource('own'); setSfrom('pocket'); setGivenFor(''); setDdir('lent'); setPerson('');
+    setTsource('own'); setSfrom('pocket'); setGivenFor(''); setDdir('lent'); setDvia('pocket'); setPerson('');
   }
   function close() { reset(); onClose(); }
 
@@ -47,7 +48,7 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
       }
     } else if (kind === 'debt') {
       if (!person.trim()) return;
-      onAddDebt({ direction: ddir, person: person.trim(), amount: amt, date });
+      onAddDebt({ direction: ddir, person: person.trim(), amount: amt, date, via: dvia });
     }
     close();
   }
@@ -190,6 +191,21 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
               <label>Who</label>
               <input type="text" value={person} onChange={(e) => setPerson(e.target.value)} placeholder="e.g. Rahul" />
             </div>
+
+            <div className="field">
+              <label>{ddir === 'lent' ? 'Taken from' : 'Received into'}</label>
+              <div className="seg">
+                <button className={dvia === 'pocket' ? 'on' : ''} onClick={() => setDvia('pocket')}>My pocket</button>
+                <button className={dvia === 'account' ? 'on' : ''} onClick={() => setDvia('account')}>My account</button>
+              </div>
+            </div>
+            <p className="hint">
+              {dvia === 'pocket'
+                ? (ddir === 'lent'
+                    ? 'Comes out of your pocket now; added back when returned.'
+                    : 'Added to your pocket to spend; removed when you clear it.')
+                : "Doesn't touch your pocket — just tracked here."}
+            </p>
 
             {dateField}
 

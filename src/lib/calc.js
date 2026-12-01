@@ -15,9 +15,16 @@ export const rupee = (n) =>
 export const isDirectBuy = (e) =>
   e.kind === 'topup' && (e.source ?? 'own') === 'own' && e.purpose.trim() !== '';
 
-// the Pool reconciliation for one month — YOUR OWN money only.
-// (given money is tracked separately via givenFunds below.)
-export function monthTotals(entries, mk) {
+// convert a Firestore Timestamp (or Date) to 'YYYY-MM'
+function tsMonth(ts) {
+  const d = ts && typeof ts.toDate === 'function' ? ts.toDate() : (ts instanceof Date ? ts : null);
+  return d ? d.toISOString().slice(0, 7) : null;
+}
+
+// the Pool reconciliation for one month — your own money, PLUS any
+// debts that move through your pocket (via === 'pocket').
+// debts default to 'account' (no pocket effect) when unset.
+export function monthTotals(entries, mk, debts = []) {
   const inMonth = entries.filter((e) => monthKey(e.date) === mk);
   const ownTopups = inMonth.filter((e) => e.kind === 'topup' && (e.source ?? 'own') === 'own');
   const pulled = ownTopups.reduce((sum, e) => sum + e.amount, 0);
@@ -27,9 +34,26 @@ export function monthTotals(entries, mk) {
   const directBuys = ownTopups
     .filter((e) => e.purpose.trim() !== '')
     .reduce((sum, e) => sum + e.amount, 0);
-  const spent = pocketSpends + directBuys;    // direct buys count as spent
-  const pocket = pulled - spent;              // cash still in your pocket
-  return { pulled, spent, poolSpends: pocketSpends, directBuys, pocket };
+
+  // debt cash events that touch the pocket, attributed by their dates
+  let debtIn = 0, debtOut = 0;
+  for (const d of debts) {
+    if ((d.via ?? 'account') !== 'pocket') continue; // 'account' debts don't touch the pocket
+    const openedThisMonth = monthKey(d.date) === mk;
+    const settledThisMonth = d.status === 'settled' && tsMonth(d.settledAt) === mk;
+    if (d.direction === 'borrowed') {
+      if (openedThisMonth) debtIn += d.amount;    // borrowed cash came in
+      if (settledThisMonth) debtOut += d.amount;  // repaid → went out
+    } else {
+      if (openedThisMonth) debtOut += d.amount;   // lent cash went out
+      if (settledThisMonth) debtIn += d.amount;   // returned → came back in
+    }
+  }
+
+  const moneyIn = pulled + debtIn;
+  const spent = pocketSpends + directBuys + debtOut;
+  const pocket = moneyIn - spent;               // cash still in your pocket
+  return { pulled, moneyIn, debtIn, debtOut, spent, poolSpends: pocketSpends, directBuys, pocket };
 }
 
 // "Given to me" funds — per person/purpose, across all time.
