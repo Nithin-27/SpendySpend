@@ -38,8 +38,8 @@ export default function GivenFunds({ funds, entries }) {
                 <div className="given-label">{f.label} <span className="given-caret">{isOpen ? '▾' : '▸'}</span></div>
                 <div className="given-sub">{rupee(f.spent)} spent of {rupee(f.received)}</div>
               </div>
-              <div className={'given-bal num' + (f.balance <= 0 ? ' done' : '')}>
-                {f.balance <= 0 ? 'done' : rupee(f.balance) + ' left'}
+              <div className={'given-bal num' + (f.balance < 0 ? ' over' : f.balance === 0 ? ' done' : '')}>
+                {f.balance > 0 ? rupee(f.balance) + ' left' : f.balance === 0 ? 'done' : rupee(-f.balance) + ' over'}
               </div>
             </button>
 

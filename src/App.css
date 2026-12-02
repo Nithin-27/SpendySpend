@@ -322,6 +322,7 @@
 .given-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 .given-bal { font-family: var(--serif); font-weight: 700; font-size: 0.92rem; color: var(--emerald); white-space: nowrap; }
 .given-bal.done { color: var(--muted); }
+.given-bal.over { color: var(--spend); }
 
 /* ---------- Add sheet: full-width Debt choice ---------- */
 .choice.full { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }

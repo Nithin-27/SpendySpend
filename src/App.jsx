@@ -71,8 +71,17 @@ function Home({ user }) {
     const next = months[monthIndex + dir];
     if (next) setMonth(next);
   }
-  function addEntry(entry) {
-    add(entry); // writes to Firestore; the live listener updates the UI
+  async function addEntry(entry) {
+    try { await add(entry); } // writes to Firestore; the live listener updates the UI
+    catch (e) { console.error(e); alert('Could not save — check your connection and try again.'); }
+  }
+  async function addDebt(debt) {
+    try { await createDebt(debt); }
+    catch (e) { console.error(e); alert('Could not save the debt — try again.'); }
+  }
+  async function settle(id) {
+    try { await settleDebt(id); }
+    catch (e) { console.error(e); alert('Could not update — try again.'); }
   }
 
   return (
@@ -104,14 +113,14 @@ function Home({ user }) {
               {tab === 'topups' && <TopUps entries={entries} />}
               {tab === 'pulse' && <Pulse entries={entries} />}
               {tab === 'spends' && <Spends entries={entries} />}
-              {tab === 'debts' && <Debts debts={debts} onSettle={settleDebt} />}
+              {tab === 'debts' && <Debts debts={debts} onSettle={settle} />}
             </div>
           </section>
         </div>
       </main>
 
       <button className="fab" onClick={() => setAddOpen(true)} aria-label="Add money">+</button>
-      <AddSheet open={addOpen} onClose={() => setAddOpen(false)} onAdd={addEntry} onAddDebt={createDebt} funds={funds} />
+      <AddSheet open={addOpen} onClose={() => setAddOpen(false)} onAdd={addEntry} onAddDebt={addDebt} funds={funds} />
     </div>
   );
 }

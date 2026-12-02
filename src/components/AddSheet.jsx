@@ -139,7 +139,7 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
             <button className="save in" onClick={save}>
               {tsource === 'given' ? 'Add given money' : 'Add to pocket'}
             </button>
-            <button className="cancel" onClick={() => setKind(null)}>← Back</button>
+            <button className="cancel" onClick={reset}>← Back</button>
           </>
         )}
 
@@ -173,7 +173,7 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
             {dateField}
 
             <button className={'save ' + (sfrom === 'given' ? 'in' : 'out')} onClick={save}>Log this spend</button>
-            <button className="cancel" onClick={() => setKind(null)}>← Back</button>
+            <button className="cancel" onClick={reset}>← Back</button>
           </>
         )}
 
@@ -210,7 +210,7 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
             {dateField}
 
             <button className="save in" onClick={save}>Add debt</button>
-            <button className="cancel" onClick={() => setKind(null)}>← Back</button>
+            <button className="cancel" onClick={reset}>← Back</button>
           </>
         )}
       </div>

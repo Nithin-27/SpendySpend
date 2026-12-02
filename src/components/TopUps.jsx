@@ -31,7 +31,7 @@ export default function TopUps({ entries }) {
             </div>
             <div className="rows">
               {rows.map((e) => {
-                const direct = e.purpose.trim() !== '';
+                const direct = (e.purpose || '').trim() !== '';
                 return (
                   <EntryRow
                     key={e.id}

@@ -10,10 +10,10 @@ export default function PocketMeter({ totals, monthLabel }) {
   const { spent, pocket } = totals;
   const moneyIn = totals.moneyIn ?? totals.pulled ?? 0;
 
-  // bar widths as percentages of total money in
-  const spentPct  = moneyIn > 0 ? Math.min(100, (spent / moneyIn) * 100) : 0;
-  const pocketPct = moneyIn > 0 ? Math.max(0, (pocket / moneyIn) * 100) : 0;
   const over = pocket < 0; // spent more than you have
+  // bar widths as percentages of total money in; a full coral bar when overspent
+  const spentPct  = over ? 100 : (moneyIn > 0 ? Math.min(100, (spent / moneyIn) * 100) : 0);
+  const pocketPct = over ? 0 : (moneyIn > 0 ? Math.max(0, (pocket / moneyIn) * 100) : 0);
 
   return (
     <section className="meter-card">

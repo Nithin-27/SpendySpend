@@ -10,17 +10,6 @@ export const monthKey = (iso) => iso.slice(0, 7);
 export const rupee = (n) =>
   '₹' + Math.round(n).toLocaleString('en-IN');
 
-// an OWN top-up WITH a purpose is a "direct buy" (already spent).
-// (given-money top-ups are never direct buys — they're their own fund.)
-export const isDirectBuy = (e) =>
-  e.kind === 'topup' && (e.source ?? 'own') === 'own' && e.purpose.trim() !== '';
-
-// convert a Firestore Timestamp (or Date) to 'YYYY-MM'
-function tsMonth(ts) {
-  const d = ts && typeof ts.toDate === 'function' ? ts.toDate() : (ts instanceof Date ? ts : null);
-  return d ? d.toISOString().slice(0, 7) : null;
-}
-
 // the Pool reconciliation for one month — your own money, PLUS any
 // debts that move through your pocket (via === 'pocket').
 // debts default to 'account' (no pocket effect) when unset.
@@ -32,7 +21,7 @@ export function monthTotals(entries, mk, debts = []) {
     .filter((e) => e.kind === 'spend' && (e.from ?? 'pocket') === 'pocket')
     .reduce((sum, e) => sum + e.amount, 0);
   const directBuys = ownTopups
-    .filter((e) => e.purpose.trim() !== '')
+    .filter((e) => (e.purpose || '').trim() !== '')
     .reduce((sum, e) => sum + e.amount, 0);
 
   // debt cash events that touch the pocket, attributed by their dates
@@ -40,7 +29,7 @@ export function monthTotals(entries, mk, debts = []) {
   for (const d of debts) {
     if ((d.via ?? 'account') !== 'pocket') continue; // 'account' debts don't touch the pocket
     const openedThisMonth = monthKey(d.date) === mk;
-    const settledThisMonth = d.status === 'settled' && tsMonth(d.settledAt) === mk;
+    const settledThisMonth = d.status === 'settled' && d.settledDate && monthKey(d.settledDate) === mk;
     if (d.direction === 'borrowed') {
       if (openedThisMonth) debtIn += d.amount;    // borrowed cash came in
       if (settledThisMonth) debtOut += d.amount;  // repaid → went out
@@ -98,8 +87,9 @@ const ICONS = {
   shoes: '👟', rent: '🏠', fuel: '⛽', food: '🍽️',
 };
 export function iconFor(entry) {
-  if (entry.kind === 'topup') return entry.purpose.trim() ? '🛍️' : '🏦';
-  const p = entry.purpose.toLowerCase();
+  const purpose = entry.purpose || '';
+  if (entry.kind === 'topup') return purpose.trim() ? '🛍️' : '🏦';
+  const p = purpose.toLowerCase();
   for (const key in ICONS) if (p.includes(key)) return ICONS[key];
   return '🧾';
 }

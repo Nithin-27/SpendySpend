@@ -25,9 +25,14 @@ export function addDebt(uid, debt) {
   return addDoc(debtsCol(uid), { ...debt, status: 'open', createdAt: serverTimestamp() });
 }
 
-// mark a debt returned (lent) / cleared (borrowed)
+// mark a debt returned (lent) / cleared (borrowed).
+// settledDate (a plain 'YYYY-MM-DD') is what we bucket the cash-out by.
 export function settleDebt(uid, id) {
-  return updateDoc(doc(db, 'users', uid, 'debts', id), { status: 'settled', settledAt: serverTimestamp() });
+  return updateDoc(doc(db, 'users', uid, 'debts', id), {
+    status: 'settled',
+    settledAt: serverTimestamp(),
+    settledDate: new Date().toISOString().slice(0, 10),
+  });
 }
 
 export function deleteDebt(uid, id) {
