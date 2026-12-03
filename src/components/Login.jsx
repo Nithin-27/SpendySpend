@@ -10,6 +10,7 @@ import { signInWithGoogle, signInWithUsername, signUpWithUsername } from '../lib
 function authErrorMessage(code) {
   switch (code) {
     case 'auth/email-already-in-use': return 'That username is already taken.';
+    case 'auth/invalid-email': return 'That username has characters we can’t use — try another.';
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found': return 'Wrong username or password.';
@@ -31,12 +32,16 @@ export default function Login() {
     e.preventDefault();
     setErr('');
     const u = username.trim();
-    if (!/^[a-z0-9._-]{3,20}$/i.test(u)) {
-      setErr('Username must be 3–20 characters: letters, numbers, . _ or -');
+    if (!u) {
+      setErr('Please enter a username.');
       return;
     }
-    if (password.length < 8) {
-      setErr('Password must be at least 8 characters.');
+    if (/\s|@/.test(u)) {
+      setErr('Username can’t contain spaces or @.');
+      return;
+    }
+    if (password.length < 6) {
+      setErr('Password must be at least 6 characters.');
       return;
     }
     setBusy(true);
