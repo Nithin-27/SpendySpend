@@ -6,6 +6,7 @@
 
 import { useState, useEffect } from 'react';
 import Logo from './Logo';
+import { confirmDialog } from '../lib/confirm';
 
 export default function Header({ name, onRename, user, onLogout, monthLabel, onPrev, onNext, canPrev, canNext }) {
   // light/dark theme, remembered per device
@@ -19,8 +20,9 @@ export default function Header({ name, onRename, user, onLogout, monthLabel, onP
 
   const [editing, setEditing] = useState(false);
 
-  function handleLogout() {
-    if (window.confirm('Sign out of SpendySpend?')) onLogout();
+  async function handleLogout() {
+    const ok = await confirmDialog({ title: 'Sign out?', message: 'You can sign back in anytime.', confirmLabel: 'Sign out', danger: true });
+    if (ok) onLogout();
   }
 
   return (

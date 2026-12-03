@@ -6,6 +6,7 @@
 // ============================================================
 
 import { rupee, dayLabel } from '../lib/calc';
+import { confirmDialog } from '../lib/confirm';
 
 export default function Debts({ debts, onSettle }) {
   const lentOpen = debts.filter((d) => d.direction === 'lent' && d.status === 'open');
@@ -19,9 +20,14 @@ export default function Debts({ debts, onSettle }) {
     return <p className="hint-note">No debts yet. Tap + → Debt to track money you lent or borrowed.</p>;
   }
 
-  function confirmSettle(d) {
+  async function confirmSettle(d) {
     const label = d.direction === 'lent' ? 'returned' : 'cleared';
-    if (window.confirm(`Mark ${d.person}'s ${rupee(d.amount)} as ${label}?`)) onSettle(d.id);
+    const ok = await confirmDialog({
+      title: `Mark as ${label}?`,
+      message: `${d.person}'s ${rupee(d.amount)} will move to settled.`,
+      confirmLabel: 'Yes',
+    });
+    if (ok) onSettle(d.id);
   }
 
   const viaText = (d) =>

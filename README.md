@@ -19,13 +19,17 @@ That "cash still in your pocket" number is the hero of the app — it catches th
 ## Features
 
 - **Pocket Meter** — a per-month gauge of cash in pocket vs. spent.
-- **Three views:**
+- **Four tabs:**
   - **Top-Ups** — money pulled from the bank (a top-up with a purpose is a "direct buy" that counts as spent).
   - **Pulse** — auto-calculated monthly totals plus an all-months grand total.
   - **Spends** — daily spending, grouped by month with running totals.
-- **Quick add** — one `+` button: *Loaded up* (top-up) or *Spent it* (spend).
+  - **Debts** — a ledger of money lent & borrowed; mark it Returned/Cleared.
+- **Given money** — money others entrust to you, tracked per person/purpose with how much of each is left.
+- **Debts ↔ pocket** — optionally route a debt through your pocket (borrowing adds spendable cash; repaying removes it).
+- **Quick add** — one `+` button: *Loaded up*, *Spent it*, or *Debt*.
 - **Google sign-in** — your data is private to your account.
 - **Cloud sync** — entries save to Firestore and appear on every device, instantly.
+- **Installable (PWA)** — add it to your home screen; works offline.
 - **Welcome moment** — greets you by name and counts up your balance with cash notes shimmering.
 - **Light & dark** themes, and a **responsive** layout (phone app ↔ desktop dashboard).
 
@@ -37,7 +41,8 @@ That "cash still in your pocket" number is the hero of the app — it catches th
 | Styling | Plain modern CSS (design tokens, Fraunces + Inter) |
 | Auth | Firebase Authentication (Google sign-in) |
 | Database | Cloud Firestore (per-user, secured by rules) |
-| Hosting | *(coming soon)* |
+| PWA | vite-plugin-pwa (installable + offline) |
+| Hosting | Firebase Hosting |
 
 ## Running it locally
 
@@ -59,12 +64,15 @@ The app reads its Firebase config from environment variables — see `.env.examp
 ```
 src/
 ├─ App.jsx            # root: auth gate + the main app (Home)
-├─ firebase.js        # connects to the Firebase project
-├─ components/        # Logo, Header, Tabs, PocketMeter, EntryRow,
-│                     # TopUps, Pulse, Spends, AddSheet, Welcome, Login
-├─ hooks/             # useAuth, useEntries
-├─ lib/               # calc (the Pool math), auth, entries (Firestore)
+├─ firebase.js        # connects to the Firebase project (config via .env.local)
+├─ components/        # Logo, Header, Tabs, PocketMeter, EntryRow, TopUps,
+│                     # Pulse, Spends, GivenFunds, Debts, AddSheet, Welcome, Login
+├─ hooks/             # useAuth, useEntries, useDebts
+├─ lib/               # calc (the Pool math), auth, entries & debts (Firestore)
 └─ index.css, App.css # theme tokens + styles
+
+firestore.rules       # per-user security rules (deployed with the app)
+firebase.json         # Firebase Hosting + Firestore deploy config
 ```
 
 ## Status / roadmap
@@ -72,7 +80,8 @@ src/
 - [x] Full UI with the Pool model
 - [x] Google sign-in (login / logout)
 - [x] Cloud data + sync (Firestore) with per-user security rules
-- [ ] Installable PWA (offline support)
+- [x] Given-money (per person) & debt tracking (lent / borrowed)
+- [x] Installable PWA (offline support)
 - [ ] Deploy live
 
 ---

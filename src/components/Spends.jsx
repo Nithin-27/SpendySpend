@@ -6,7 +6,7 @@
 import EntryRow from './EntryRow';
 import { monthsPresent, monthLabel, monthKey, dayLabel, rupee, iconFor } from '../lib/calc';
 
-export default function Spends({ entries }) {
+export default function Spends({ entries, onEdit, onDelete }) {
   // pocket spends only — spends from given money show under their fund
   const spends = entries.filter((e) => e.kind === 'spend' && (e.from ?? 'pocket') === 'pocket');
   const months = monthsPresent(spends);
@@ -38,6 +38,8 @@ export default function Spends({ entries }) {
                   title={e.purpose}
                   sub={dayLabel(e.date)}
                   amount={rupee(e.amount)}
+                  onEdit={() => onEdit(e)}
+                  onDelete={() => onDelete(e)}
                 />
               ))}
             </div>

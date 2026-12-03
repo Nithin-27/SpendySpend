@@ -6,7 +6,7 @@
 import EntryRow from './EntryRow';
 import { monthsPresent, monthTotals, monthLabel, monthKey, dayLabel, rupee, iconFor } from '../lib/calc';
 
-export default function TopUps({ entries }) {
+export default function TopUps({ entries, onEdit, onDelete }) {
   // own money only — given money shows in its own card
   const topups = entries.filter((e) => e.kind === 'topup' && (e.source ?? 'own') === 'own');
   const months = monthsPresent(topups);
@@ -41,6 +41,8 @@ export default function TopUps({ entries }) {
                     sub={dayLabel(e.date) + (direct ? ' · from bank' : ' · to pocket')}
                     tag={direct ? 'direct buy' : null}
                     amount={rupee(e.amount)}
+                    onEdit={() => onEdit(e)}
+                    onDelete={() => onDelete(e)}
                   />
                 );
               })}

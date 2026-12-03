@@ -4,7 +4,7 @@
 // ============================================================
 import { db } from '../firebase';
 import {
-  collection, addDoc, deleteDoc, doc,
+  collection, addDoc, updateDoc, deleteDoc, doc,
   onSnapshot, query, orderBy, serverTimestamp,
 } from 'firebase/firestore';
 
@@ -27,6 +27,11 @@ export function watchEntries(uid, onChange) {
 // add one entry (Firestore makes the id); createdAt is set by the server
 export function addEntryDoc(uid, entry) {
   return addDoc(entriesCol(uid), { ...entry, createdAt: serverTimestamp() });
+}
+
+// update fields on one entry
+export function updateEntryDoc(uid, id, data) {
+  return updateDoc(doc(db, 'users', uid, 'entries', id), data);
 }
 
 // delete one entry by id

@@ -1,55 +1,85 @@
 // ============================================================
-//  AddSheet — the "+" popup.
-//  Loaded up → My money (pocket) OR Given to me (a named fund).
-//  Spent it  → My pocket OR Given money (pick which fund).
-//  Debt      → I lent / I borrowed (goes to the separate debts ledger).
+//  AddSheet — the "+" popup, also reused for EDITING an entry.
+//  Add mode: choose Loaded up / Spent it / Debt, then a form.
+//  Edit mode (editEntry passed): jumps straight to that entry's
+//  form, prefilled, and saves changes instead of adding.
 // ============================================================
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }) {
+export default function AddSheet({ open, onClose, onAdd, onUpdate, onAddDebt, funds = [], editEntry = null }) {
   const [kind, setKind] = useState(null);       // 'topup' | 'spend' | 'debt' | null
   const [amount, setAmount] = useState('');
   const [purpose, setPurpose] = useState('');
   const [date, setDate] = useState(today);
   const [tsource, setTsource] = useState('own');   // top-up: 'own' | 'given'
   const [sfrom, setSfrom] = useState('pocket');    // spend:  'pocket' | 'given'
-  const [givenFor, setGivenFor] = useState('');    // label (typed for a given top-up; selected for a given spend)
+  const [givenFor, setGivenFor] = useState('');    // label
   const [ddir, setDdir] = useState('lent');        // debt: 'lent' | 'borrowed'
   const [dvia, setDvia] = useState('pocket');      // debt: 'pocket' | 'account'
   const [person, setPerson] = useState('');        // debt: who
+  const [formErr, setFormErr] = useState('');      // inline validation message
 
-  function reset() {
-    setKind(null); setAmount(''); setPurpose(''); setDate(today());
-    setTsource('own'); setSfrom('pocket'); setGivenFor(''); setDdir('lent'); setDvia('pocket'); setPerson('');
-  }
-  function close() { reset(); onClose(); }
+  const editing = !!editEntry;
+
+  // when the sheet opens, prefill from editEntry (edit) or reset (add)
+  useEffect(() => {
+    if (!open) return;
+    setFormErr('');
+    if (editEntry) {
+      setKind(editEntry.kind);
+      setAmount(String(editEntry.amount ?? ''));
+      setPurpose(editEntry.purpose || '');
+      setDate(editEntry.date || today());
+      setTsource(editEntry.source || 'own');
+      setSfrom(editEntry.from || 'pocket');
+      setGivenFor(editEntry.givenFor || '');
+    } else {
+      setKind(null); setAmount(''); setPurpose(''); setDate(today());
+      setTsource('own'); setSfrom('pocket'); setGivenFor('');
+      setDdir('lent'); setDvia('pocket'); setPerson('');
+    }
+  }, [open, editEntry]);
+
+  function close() { onClose(); }
 
   function save() {
     const amt = parseFloat(amount);
-    if (!amt || amt <= 0) return;
+    if (!amt || amt <= 0) { setFormErr('Enter a valid amount.'); return; }
 
-    if (kind === 'topup') {
-      if (tsource === 'given') {
-        if (!givenFor.trim()) return;
-        onAdd({ kind: 'topup', amount: amt, date, source: 'given', givenFor: givenFor.trim(), purpose: '' });
-      } else {
-        onAdd({ kind: 'topup', amount: amt, date, source: 'own', purpose: purpose.trim() });
-      }
-    } else if (kind === 'spend') {
-      if (!purpose.trim()) return;
-      if (sfrom === 'given') {
-        if (!givenFor) return;
-        onAdd({ kind: 'spend', amount: amt, date, from: 'given', givenFor, purpose: purpose.trim() });
-      } else {
-        onAdd({ kind: 'spend', amount: amt, date, from: 'pocket', purpose: purpose.trim() });
-      }
-    } else if (kind === 'debt') {
-      if (!person.trim()) return;
+    if (kind === 'debt') {
+      if (!person.trim()) { setFormErr('Enter a name.'); return; }
       onAddDebt({ direction: ddir, person: person.trim(), amount: amt, date, via: dvia });
+      close();
+      return;
     }
+
+    let payload;
+    if (kind === 'topup') {
+      const given = tsource === 'given';
+      if (given && !givenFor.trim()) { setFormErr("Say who or what it's for."); return; }
+      payload = {
+        kind: 'topup', amount: amt, date,
+        source: given ? 'given' : 'own',
+        purpose: given ? '' : purpose.trim(),
+        givenFor: given ? givenFor.trim() : '',
+      };
+    } else { // spend
+      if (!purpose.trim()) { setFormErr('Add a purpose.'); return; }
+      const given = sfrom === 'given';
+      if (given && !givenFor) { setFormErr('Pick a fund.'); return; }
+      payload = {
+        kind: 'spend', amount: amt, date,
+        from: given ? 'given' : 'pocket',
+        purpose: purpose.trim(),
+        givenFor: given ? givenFor : '',
+      };
+    }
+
+    if (editing) onUpdate(editEntry.id, payload);
+    else onAdd(payload);
     close();
   }
 
@@ -72,13 +102,19 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
       <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
     </div>
   );
+  // in edit mode the "Back" button just cancels (there's no chooser to go back to)
+  const backBtn = (
+    <button className="cancel" onClick={editing ? close : () => setKind(null)}>
+      {editing ? 'Cancel' : '← Back'}
+    </button>
+  );
 
   return (
     <div className="overlay" onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Add">
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={editing ? 'Edit entry' : 'Add'}>
         <div className="grip" />
 
-        {!kind && (
+        {!kind && !editing && (
           <>
             <h3>Add</h3>
             <p className="q">What do you want to add?</p>
@@ -106,7 +142,7 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
 
         {kind === 'topup' && (
           <>
-            <h3>Loaded up</h3>
+            <h3>{editing ? 'Edit top-up' : 'Loaded up'}</h3>
             <div className="seg">
               <button className={tsource === 'own' ? 'on' : ''} onClick={() => setTsource('own')}>My money</button>
               <button className={tsource === 'given' ? 'on' : ''} onClick={() => setTsource('given')}>Given to me</button>
@@ -136,19 +172,20 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
 
             {dateField}
 
+            {formErr && <p className="form-err">{formErr}</p>}
             <button className="save in" onClick={save}>
-              {tsource === 'given' ? 'Add given money' : 'Add to pocket'}
+              {editing ? 'Save changes' : (tsource === 'given' ? 'Add given money' : 'Add to pocket')}
             </button>
-            <button className="cancel" onClick={reset}>← Back</button>
+            {backBtn}
           </>
         )}
 
         {kind === 'spend' && (
           <>
-            <h3>Spent it</h3>
+            <h3>{editing ? 'Edit spend' : 'Spent it'}</h3>
             <div className="seg">
               <button className={sfrom === 'pocket' ? 'on' : ''} onClick={() => setSfrom('pocket')}>My pocket</button>
-              <button className={sfrom === 'given' ? 'on' : ''} onClick={() => setSfrom('given')} disabled={activeFunds.length === 0}>Given money</button>
+              <button className={sfrom === 'given' ? 'on' : ''} onClick={() => setSfrom('given')} disabled={activeFunds.length === 0 && sfrom !== 'given'}>Given money</button>
             </div>
 
             {amountField}
@@ -166,14 +203,21 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
                   {activeFunds.map((f) => (
                     <option key={f.label} value={f.label}>{f.label} (₹{Math.round(f.balance)} left)</option>
                   ))}
+                  {/* keep the current fund selectable when editing even if it's now at 0 */}
+                  {editing && givenFor && !activeFunds.some((f) => f.label === givenFor) && (
+                    <option value={givenFor}>{givenFor}</option>
+                  )}
                 </select>
               </div>
             )}
 
             {dateField}
 
-            <button className={'save ' + (sfrom === 'given' ? 'in' : 'out')} onClick={save}>Log this spend</button>
-            <button className="cancel" onClick={reset}>← Back</button>
+            {formErr && <p className="form-err">{formErr}</p>}
+            <button className={'save ' + (sfrom === 'given' ? 'in' : 'out')} onClick={save}>
+              {editing ? 'Save changes' : 'Log this spend'}
+            </button>
+            {backBtn}
           </>
         )}
 
@@ -209,8 +253,9 @@ export default function AddSheet({ open, onClose, onAdd, onAddDebt, funds = [] }
 
             {dateField}
 
+            {formErr && <p className="form-err">{formErr}</p>}
             <button className="save in" onClick={save}>Add debt</button>
-            <button className="cancel" onClick={reset}>← Back</button>
+            <button className="cancel" onClick={() => setKind(null)}>← Back</button>
           </>
         )}
       </div>

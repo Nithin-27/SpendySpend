@@ -4,7 +4,7 @@
 //  on cleanup. Returns { entries, loading, add, remove }.
 // ============================================================
 import { useState, useEffect } from 'react';
-import { watchEntries, addEntryDoc, deleteEntryDoc } from '../lib/entries';
+import { watchEntries, addEntryDoc, updateEntryDoc, deleteEntryDoc } from '../lib/entries';
 
 export function useEntries(uid) {
   const [entries, setEntries] = useState([]);
@@ -21,7 +21,8 @@ export function useEntries(uid) {
   }, [uid]);
 
   const add = (entry) => addEntryDoc(uid, entry);
+  const update = (id, data) => updateEntryDoc(uid, id, data);
   const remove = (id) => deleteEntryDoc(uid, id);
 
-  return { entries, loading, add, remove };
+  return { entries, loading, add, update, remove };
 }
