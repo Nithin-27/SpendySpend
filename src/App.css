@@ -226,6 +226,23 @@
 }
 .confirm-ok.danger { background: var(--spend); }
 
+/* ---------- account dropdown ---------- */
+.account { position: relative; }
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 26;
+  min-width: 190px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
+}
+.account-head { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.account-name { font-weight: 700; font-size: 0.9rem; }
+.account-email { font-size: 0.74rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.account-menu button {
+  display: block; width: 100%; text-align: left; border: none; background: transparent;
+  color: var(--fg); font-family: var(--sans); font-size: 0.88rem; padding: 11px 14px; cursor: pointer;
+}
+.account-menu button:hover { background: var(--surface-2); }
+.account-menu button.danger { color: var(--spend); }
+
 /* ---------- pulse ---------- */
 .grand {
   background: linear-gradient(135deg, var(--emerald), var(--emerald-deep));
@@ -344,6 +361,26 @@
 .google-btn:active { transform: scale(0.99); }
 .login-fine { font-size: 0.76rem; color: var(--muted); margin-top: 12px; }
 .login-err { color: var(--spend); font-size: 0.82rem; margin-top: 4px; }
+
+/* ---------- username/password auth form ---------- */
+.auth-form { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.auth-input {
+  width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--fg); font-size: 1rem; font-family: var(--sans);
+}
+.auth-input:focus { outline: 2px solid var(--emerald); outline-offset: 1px; }
+.auth-submit {
+  width: 100%; padding: 13px; border: none; border-radius: 12px;
+  background: var(--emerald); color: #fff; font-family: var(--serif); font-weight: 700;
+  font-size: 1rem; cursor: pointer; margin-top: 2px;
+}
+.auth-submit:disabled { opacity: 0.6; cursor: default; }
+.auth-toggle {
+  background: none; border: none; color: var(--emerald); font-size: 0.85rem;
+  cursor: pointer; font-family: var(--sans); margin-top: 10px;
+}
+.auth-divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.78rem; width: 100%; margin: 14px 0 4px; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 /* ---------- add-sheet segmented toggle + select ---------- */
 .seg {

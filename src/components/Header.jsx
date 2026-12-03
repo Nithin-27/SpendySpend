@@ -8,7 +8,7 @@ import { useState, useEffect } from 'react';
 import Logo from './Logo';
 import { confirmDialog } from '../lib/confirm';
 
-export default function Header({ name, onRename, user, onLogout, monthLabel, onPrev, onNext, canPrev, canNext }) {
+export default function Header({ name, onRename, user, onLogout, onSwitch, monthLabel, onPrev, onNext, canPrev, canNext }) {
   // light/dark theme, remembered per device
   const [dark, setDark] = useState(() => {
     try { return localStorage.getItem('ss-theme') === 'dark'; } catch { return false; }
@@ -19,6 +19,7 @@ export default function Header({ name, onRename, user, onLogout, monthLabel, onP
   }, [dark]);
 
   const [editing, setEditing] = useState(false);
+  const [menu, setMenu] = useState(false);
 
   async function handleLogout() {
     const ok = await confirmDialog({ title: 'Sign out?', message: 'You can sign back in anytime.', confirmLabel: 'Sign out', danger: true });
@@ -59,11 +60,26 @@ export default function Header({ name, onRename, user, onLogout, monthLabel, onP
 
       <div className="header-actions">
         <button className="icon-btn" onClick={() => setDark((d) => !d)} aria-label="Toggle theme">◐</button>
-        <button className="avatar-btn" onClick={handleLogout} title={`Sign out (${name})`}>
-          {user?.photoURL
-            ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" />
-            : (name ? name[0].toUpperCase() : 'U')}
-        </button>
+        <div className="account">
+          <button className="avatar-btn" onClick={() => setMenu((m) => !m)} aria-label="Account" aria-haspopup="menu" aria-expanded={menu}>
+            {user?.photoURL
+              ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" />
+              : (name ? name[0].toUpperCase() : 'U')}
+          </button>
+          {menu && (
+            <>
+              <div className="menu-backdrop" onClick={() => setMenu(false)} />
+              <div className="account-menu" role="menu">
+                <div className="account-head">
+                  <div className="account-name">{name}</div>
+                  {user?.email && <div className="account-email">{user.email}</div>}
+                </div>
+                <button role="menuitem" onClick={() => { setMenu(false); onSwitch(); }}>Switch account</button>
+                <button role="menuitem" className="danger" onClick={() => { setMenu(false); handleLogout(); }}>Sign out</button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );
