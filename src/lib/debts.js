@@ -27,11 +27,14 @@ export function addDebt(uid, debt) {
 
 // mark a debt returned (lent) / cleared (borrowed).
 // settledDate (a plain 'YYYY-MM-DD') is what we bucket the cash-out by.
-export function settleDebt(uid, id) {
+// settledVia ('pocket' | 'account') is where the money was cleared from/into,
+// which drives whether settling touches the pocket.
+export function settleDebt(uid, id, settledVia = 'pocket') {
   return updateDoc(doc(db, 'users', uid, 'debts', id), {
     status: 'settled',
     settledAt: serverTimestamp(),
     settledDate: new Date().toISOString().slice(0, 10),
+    settledVia,
   });
 }
 

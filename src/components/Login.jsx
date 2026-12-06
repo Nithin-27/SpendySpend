@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import Logo from './Logo';
+import Footer from './Footer';
 import { signInWithGoogle, signInWithUsername, signUpWithUsername } from '../lib/auth';
 
 function authErrorMessage(code) {
@@ -21,12 +22,33 @@ function authErrorMessage(code) {
   }
 }
 
+// Remembered usernames (NOT passwords) for the quick-pick list.
+// Usernames aren't secret; passwords are never stored by us.
+const RECENT_KEY = 'ss-usernames';
+function loadRecents() {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; }
+}
+function saveRecent(u) {
+  try {
+    const list = [u, ...loadRecents().filter((x) => x !== u)].slice(0, 4);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch { /* storage unavailable — no big deal */ }
+}
+
 export default function Login() {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [recents, setRecents] = useState(loadRecents);
+
+  function pickUser(u) { setUsername(u); }
+  function removeRecent(u) {
+    const list = recents.filter((x) => x !== u);
+    setRecents(list);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch { /* ignore */ }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -48,6 +70,7 @@ export default function Login() {
     try {
       if (mode === 'signup') await signUpWithUsername(u, password);
       else await signInWithUsername(u, password);
+      saveRecent(u); // remember this username for next time
       // success → useAuth notices the new user and App swaps to the app
     } catch (e2) {
       setErr(authErrorMessage(e2.code));
@@ -75,6 +98,23 @@ export default function Login() {
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck="false"
           />
+          {mode === 'login' && recents.length > 0 && (
+            <div className="recent-users">
+              {recents.map((u) => (
+                <span key={u} className="recent-chip">
+                  <button
+                    type="button" className="ru-name"
+                    onClick={() => pickUser(u)} title={`Log in as ${u}`}
+                  >{u}</button>
+                  <button
+                    type="button" className="recent-x"
+                    aria-label={`Forget ${u}`}
+                    onClick={() => removeRecent(u)}
+                  >×</button>
+                </span>
+              ))}
+            </div>
+          )}
           <input
             className="auth-input" type="password" placeholder="Password" value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -104,6 +144,8 @@ export default function Login() {
 
         <p className="login-fine">No email needed — just remember your password. Forgot it? Contact us to reset.</p>
       </div>
+
+      <Footer />
     </div>
   );
 }

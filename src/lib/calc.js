@@ -24,18 +24,22 @@ export function monthTotals(entries, mk, debts = []) {
     .filter((e) => (e.purpose || '').trim() !== '')
     .reduce((sum, e) => sum + e.amount, 0);
 
-  // debt cash events that touch the pocket, attributed by their dates
+  // debt cash events that touch the pocket, attributed by their dates.
+  // The OPEN side uses `via` (where it was taken from / received into);
+  // the SETTLE side uses `settledVia` (where it was cleared from / into),
+  // which may differ — e.g. borrow into pocket, repay from your account.
   let debtIn = 0, debtOut = 0;
   for (const d of debts) {
-    if ((d.via ?? 'account') !== 'pocket') continue; // 'account' debts don't touch the pocket
+    const openVia = d.via ?? 'account';
+    const settleVia = d.settledVia ?? d.via ?? 'account'; // fall back for older debts
     const openedThisMonth = monthKey(d.date) === mk;
     const settledThisMonth = d.status === 'settled' && d.settledDate && monthKey(d.settledDate) === mk;
     if (d.direction === 'borrowed') {
-      if (openedThisMonth) debtIn += d.amount;    // borrowed cash came in
-      if (settledThisMonth) debtOut += d.amount;  // repaid → went out
+      if (openedThisMonth && openVia === 'pocket') debtIn += d.amount;    // borrowed cash came in
+      if (settledThisMonth && settleVia === 'pocket') debtOut += d.amount; // repaid from pocket → went out
     } else {
-      if (openedThisMonth) debtOut += d.amount;   // lent cash went out
-      if (settledThisMonth) debtIn += d.amount;   // returned → came back in
+      if (openedThisMonth && openVia === 'pocket') debtOut += d.amount;   // lent cash went out
+      if (settledThisMonth && settleVia === 'pocket') debtIn += d.amount; // returned into pocket → came in
     }
   }
 

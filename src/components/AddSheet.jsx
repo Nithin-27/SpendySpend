@@ -9,7 +9,7 @@ import { useState, useEffect } from 'react';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function AddSheet({ open, onClose, onAdd, onUpdate, onAddDebt, funds = [], editEntry = null }) {
+export default function AddSheet({ open, onClose, onAdd, onUpdate, onAddDebt, funds = [], editEntry = null, tab = 'topups' }) {
   const [kind, setKind] = useState(null);       // 'topup' | 'spend' | 'debt' | null
   const [amount, setAmount] = useState('');
   const [purpose, setPurpose] = useState('');
@@ -37,11 +37,14 @@ export default function AddSheet({ open, onClose, onAdd, onUpdate, onAddDebt, fu
       setSfrom(editEntry.from || 'pocket');
       setGivenFor(editEntry.givenFor || '');
     } else {
-      setKind(null); setAmount(''); setPurpose(''); setDate(today());
+      // On the Debts tab the + goes straight to the debt form; elsewhere
+      // it shows the Loaded up / Spent it chooser (no Debt option there).
+      setKind(tab === 'debts' ? 'debt' : null);
+      setAmount(''); setPurpose(''); setDate(today());
       setTsource('own'); setSfrom('pocket'); setGivenFor('');
       setDdir('lent'); setDvia('pocket'); setPerson('');
     }
-  }, [open, editEntry]);
+  }, [open, editEntry, tab]);
 
   function close() { onClose(); }
 
@@ -112,8 +115,6 @@ export default function AddSheet({ open, onClose, onAdd, onUpdate, onAddDebt, fu
   return (
     <div className="overlay" onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={editing ? 'Edit entry' : 'Add'}>
-        <div className="grip" />
-
         {!kind && !editing && (
           <>
             <h3>Add</h3>
@@ -128,13 +129,6 @@ export default function AddSheet({ open, onClose, onAdd, onUpdate, onAddDebt, fu
                 <div className="emoji">🛍️</div>
                 <div className="c-t">Spent it</div>
                 <div className="c-s">Money you spent</div>
-              </button>
-              <button className="choice debt full" onClick={() => setKind('debt')}>
-                <div className="emoji">🤝</div>
-                <div>
-                  <div className="c-t">Debt</div>
-                  <div className="c-s">Money you lent or borrowed</div>
-                </div>
               </button>
             </div>
           </>
@@ -255,7 +249,7 @@ export default function AddSheet({ open, onClose, onAdd, onUpdate, onAddDebt, fu
 
             {formErr && <p className="form-err">{formErr}</p>}
             <button className="save in" onClick={save}>Add debt</button>
-            <button className="cancel" onClick={() => setKind(null)}>← Back</button>
+            <button className="cancel" onClick={close}>Cancel</button>
           </>
         )}
       </div>

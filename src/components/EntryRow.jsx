@@ -4,11 +4,12 @@
 //  kind is 'in' (emerald) or 'out' (coral).
 // ============================================================
 
-import { useState } from 'react';
+import KebabMenu from './KebabMenu';
 
 export default function EntryRow({ icon, title, sub, amount, kind, tag, onEdit, onDelete }) {
-  const [menu, setMenu] = useState(false);
-  const hasMenu = onEdit || onDelete;
+  const items = [];
+  if (onEdit) items.push({ label: 'Edit', onClick: onEdit });
+  if (onDelete) items.push({ label: 'Delete', onClick: onDelete, danger: true });
 
   return (
     <div className="row">
@@ -22,20 +23,7 @@ export default function EntryRow({ icon, title, sub, amount, kind, tag, onEdit, 
       </div>
       <div className={'row-amt num ' + kind}>{amount}</div>
 
-      {hasMenu && (
-        <div className="row-menu">
-          <button className="kebab" onClick={() => setMenu((m) => !m)} aria-label="More options">⋮</button>
-          {menu && (
-            <>
-              <div className="menu-backdrop" onClick={() => setMenu(false)} />
-              <div className="menu-pop" role="menu">
-                {onEdit && <button role="menuitem" onClick={() => { setMenu(false); onEdit(); }}>Edit</button>}
-                {onDelete && <button role="menuitem" className="danger" onClick={() => { setMenu(false); onDelete(); }}>Delete</button>}
-              </div>
-            </>
-          )}
-        </div>
-      )}
+      <KebabMenu items={items} />
     </div>
   );
 }

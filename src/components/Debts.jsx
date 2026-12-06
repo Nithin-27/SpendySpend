@@ -7,8 +7,26 @@
 
 import { rupee, dayLabel } from '../lib/calc';
 import { confirmDialog } from '../lib/confirm';
+import KebabMenu from './KebabMenu';
 
-export default function Debts({ debts, onSettle }) {
+// One debt row. Carries a ⋮ menu (Delete) plus an optional Settle button
+// for open debts. The kebab menu is the shared KebabMenu component.
+function DebtRow({ d, icon, kind, sub, settleLabel, onSettle, onDelete }) {
+  return (
+    <div className={'debt-row' + (kind === 'done' ? ' settled' : '')}>
+      <div className={'debt-ic ' + kind}>{icon}</div>
+      <div className="row-meta">
+        <div className="row-title">{d.person}</div>
+        <div className="row-sub">{sub}</div>
+      </div>
+      <div className={'debt-amt num' + (kind === 'done' ? '' : ' ' + kind)}>{rupee(d.amount)}</div>
+      {onSettle && <button className="settle-btn" onClick={onSettle}>{settleLabel}</button>}
+      <KebabMenu items={[{ label: 'Delete', onClick: onDelete, danger: true }]} />
+    </div>
+  );
+}
+
+export default function Debts({ debts, onSettle, onDelete }) {
   const lentOpen = debts.filter((d) => d.direction === 'lent' && d.status === 'open');
   const borrowedOpen = debts.filter((d) => d.direction === 'borrowed' && d.status === 'open');
   const settled = debts.filter((d) => d.status === 'settled');
@@ -17,17 +35,26 @@ export default function Debts({ debts, onSettle }) {
   const iOwe = borrowedOpen.reduce((s, d) => s + d.amount, 0);
 
   if (debts.length === 0) {
-    return <p className="hint-note">No debts yet. Tap + → Debt to track money you lent or borrowed.</p>;
+    return <p className="hint-note">No debts yet. Tap + to track money you lent or borrowed.</p>;
   }
 
   async function confirmSettle(d) {
     const label = d.direction === 'lent' ? 'returned' : 'cleared';
-    const ok = await confirmDialog({
+    // lent → money comes back to you; borrowed → money goes out from you.
+    const question = d.direction === 'lent'
+      ? `Where did ${d.person}'s ${rupee(d.amount)} go?`
+      : `Where did ${d.person}'s ${rupee(d.amount)} come from?`;
+    // offer the original source first (the likely answer), then the other.
+    // Default a missing `via` to 'account' to match calc.js's pocket math.
+    const first = (d.via ?? 'account') === 'account' ? 'account' : 'pocket';
+    const order = first === 'pocket' ? ['pocket', 'account'] : ['account', 'pocket'];
+    const labels = { pocket: 'My pocket', account: 'My account' };
+    const choice = await confirmDialog({
       title: `Mark as ${label}?`,
-      message: `${d.person}'s ${rupee(d.amount)} will move to settled.`,
-      confirmLabel: 'Yes',
+      message: question,
+      choices: order.map((v) => ({ value: v, label: labels[v] })),
     });
-    if (ok) onSettle(d.id);
+    if (choice) onSettle(d.id, choice);
   }
 
   const viaText = (d) =>
@@ -47,15 +74,10 @@ export default function Debts({ debts, onSettle }) {
         <>
           <div className="month-head"><span className="mh-month">Owed to me</span></div>
           {lentOpen.map((d) => (
-            <div className="debt-row" key={d.id}>
-              <div className="debt-ic in">↩</div>
-              <div className="row-meta">
-                <div className="row-title">{d.person}</div>
-                <div className="row-sub">{sub(d, 'lent')}</div>
-              </div>
-              <div className="debt-amt in num">{rupee(d.amount)}</div>
-              <button className="settle-btn" onClick={() => confirmSettle(d)}>Returned</button>
-            </div>
+            <DebtRow
+              key={d.id} d={d} icon="↩" kind="in" sub={sub(d, 'lent')}
+              settleLabel="Returned" onSettle={() => confirmSettle(d)} onDelete={() => onDelete(d)}
+            />
           ))}
         </>
       )}
@@ -64,15 +86,10 @@ export default function Debts({ debts, onSettle }) {
         <>
           <div className="month-head"><span className="mh-month">You owe</span></div>
           {borrowedOpen.map((d) => (
-            <div className="debt-row" key={d.id}>
-              <div className="debt-ic out">↪</div>
-              <div className="row-meta">
-                <div className="row-title">{d.person}</div>
-                <div className="row-sub">{sub(d, 'borrowed')}</div>
-              </div>
-              <div className="debt-amt out num">{rupee(d.amount)}</div>
-              <button className="settle-btn" onClick={() => confirmSettle(d)}>Cleared</button>
-            </div>
+            <DebtRow
+              key={d.id} d={d} icon="↪" kind="out" sub={sub(d, 'borrowed')}
+              settleLabel="Cleared" onSettle={() => confirmSettle(d)} onDelete={() => onDelete(d)}
+            />
           ))}
         </>
       )}
@@ -81,14 +98,11 @@ export default function Debts({ debts, onSettle }) {
         <>
           <div className="month-head"><span className="mh-month">Settled</span></div>
           {settled.map((d) => (
-            <div className="debt-row settled" key={d.id}>
-              <div className="debt-ic done">✓</div>
-              <div className="row-meta">
-                <div className="row-title">{d.person}</div>
-                <div className="row-sub">{sub(d, d.direction === 'lent' ? 'Returned' : 'Cleared')}</div>
-              </div>
-              <div className="debt-amt num">{rupee(d.amount)}</div>
-            </div>
+            <DebtRow
+              key={d.id} d={d} icon="✓" kind="done"
+              sub={sub(d, d.direction === 'lent' ? 'Returned' : 'Cleared')}
+              onDelete={() => onDelete(d)}
+            />
           ))}
         </>
       )}

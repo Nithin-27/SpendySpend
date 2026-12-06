@@ -10,6 +10,20 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // Contact-form messages. ANYONE (even signed-out) may CREATE a message,
+    // but no client can read, edit, or delete them — you read them in the
+    // Firebase console. Field limits keep junk/abuse small.
+    match /contactMessages/{msgId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'message', 'createdAt', 'uid'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 160
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1 && request.resource.data.message.size() <= 4000
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
     // Everything else is denied by default.
   }
 }

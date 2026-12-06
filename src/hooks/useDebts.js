@@ -16,7 +16,7 @@ export function useDebts(uid) {
   return {
     debts,
     add: (debt) => addDebt(uid, debt),
-    settle: (id) => settleDebt(uid, id),
+    settle: (id, settledVia) => settleDebt(uid, id, settledVia),
     remove: (id) => deleteDebt(uid, id),
   };
 }

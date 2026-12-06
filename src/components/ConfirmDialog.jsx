@@ -18,17 +18,30 @@ export default function ConfirmHost() {
   const { opts, resolve } = state;
   const done = (v) => { resolve(v); setState(null); };
 
+  // When `choices` is given, show one button per choice and resolve with its
+  // `value` (or false on cancel). Otherwise it's a plain OK / Cancel confirm.
+  const choices = opts.choices;
+
   return (
     <div className="confirm-overlay" onClick={(e) => e.target === e.currentTarget && done(false)}>
       <div className="confirm-box" role="dialog" aria-modal="true">
         {opts.title && <h3>{opts.title}</h3>}
         {opts.message && <p className="confirm-msg">{opts.message}</p>}
-        <div className="confirm-actions">
-          <button className="confirm-cancel" onClick={() => done(false)}>{opts.cancelLabel || 'Cancel'}</button>
-          <button className={'confirm-ok' + (opts.danger ? ' danger' : '')} onClick={() => done(true)}>
-            {opts.confirmLabel || 'Confirm'}
-          </button>
-        </div>
+        {choices ? (
+          <div className="confirm-actions stack">
+            {choices.map((c) => (
+              <button key={c.value} className="confirm-ok" onClick={() => done(c.value)}>{c.label}</button>
+            ))}
+            <button className="confirm-cancel" onClick={() => done(false)}>{opts.cancelLabel || 'Cancel'}</button>
+          </div>
+        ) : (
+          <div className="confirm-actions">
+            <button className="confirm-cancel" onClick={() => done(false)}>{opts.cancelLabel || 'Cancel'}</button>
+            <button className={'confirm-ok' + (opts.danger ? ' danger' : '')} onClick={() => done(true)}>
+              {opts.confirmLabel || 'Confirm'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
